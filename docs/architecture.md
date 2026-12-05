@@ -136,6 +136,7 @@ For each tool, show progress bars for the 5-hour and weekly limits, plus reset t
   - It only works while the Antigravity app is open. When the app is closed, show "Open Antigravity to see usage".
   - Never use Antigravity's login tokens. Posts on Google's AI developer forum say the terms allow account suspension for that.
   - Google may break this approach with any update.
+  - Don't assume Antigravity's files live in `~/.gemini`. `GEMINI_CLI_HOME` overrides that folder, and apps that install Antigravity for you keep it elsewhere. T3 Code, for example, puts it under `~/.t3/tools/antigravity-acp` and `~/.t3/userdata/providers/antigravity`. Find the running process first, and check those folders for any file reads.
 
 ## Settings (version 1)
 

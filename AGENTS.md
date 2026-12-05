@@ -1,6 +1,6 @@
 # Pith
 
-An open-source macOS notch platform, like SwiftBar or Raycast but for the notch. Pith draws the notch window, its animations and its dark styling. Plugins provide the content. The full design is in [docs/architecture.md](docs/architecture.md). Read the section you're working on before you build it.
+An open-source, extensible macOS notch platform. Hovering over the notch opens a panel filled by plugins. Pith draws the notch window, its animations and its dark styling. Plugins provide the content. The full design is in [docs/architecture.md](docs/architecture.md). Read the section you're working on before you build it.
 
 ## Stack
 

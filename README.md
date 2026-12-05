@@ -1,6 +1,6 @@
 # Pith
 
-An open-source, extensible macOS notch platform. It works like SwiftBar or Raycast, but in the notch.
+An open-source, extensible macOS notch platform. Hover over your Mac's notch and it opens into a small panel showing what's playing, your clipboard history, your AI usage, or anything a plugin adds.
 
 Pith draws the notch window, its spring animations and its dark styling. Plugins supply the content. A plugin is a folder with a `manifest.json` plus any script or program that prints JSON, written in any language.
 

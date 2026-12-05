@@ -4,15 +4,15 @@ This is the build plan, settled before any code existed. When a piece gets built
 
 ## Goals
 
-- **Plugins own the content, Pith owns the polish.** Pith draws the notch window, its geometry, spring animations and dark styling. Plugins only describe what to show.
+- **Plugins describe, Pith draws.** Pith draws the notch window, its size and position, its spring animations and its dark styling. Plugins only describe what to show.
 - **Fastest notch app available.** The notch opens on the next frame and never waits for a plugin.
-- **Lightest notch app available.** Near-zero CPU when idle, well under 50 MB of memory, and no work that nobody can see.
-- **Useful out of the box, with no bloat.** Three built-ins (Media, Clipboard, AI Usage) are written against the public plugin system, so they double as templates.
+- **Lightest notch app available.** Pith uses near-zero CPU when idle, stays well under 50 MB of memory, and does no work that nobody can see.
+- **Three built-ins and nothing more.** Media, Clipboard and AI Usage use the public plugin system, so contributors can copy them as templates.
 
 ## Platform
 
-- Swift and SwiftUI, for macOS 15 (Sequoia) and newer.
-- XcodeGen generates the Xcode project from `project.yml`. The generated `Pith.xcodeproj` is not committed.
+- Swift and SwiftUI, for macOS 15 Sequoia and newer.
+- XcodeGen generates the Xcode project from `project.yml`. Git ignores the generated `Pith.xcodeproj`.
 - Tests use Swift Testing.
 
 ## Planned layout
@@ -32,12 +32,12 @@ Tests/               Swift Testing, mostly against PithKit
 docs/
 ```
 
-`PithKit` has no UI, so the parsing, running and caching logic can be tested without a screen.
+`PithKit` has no UI, so tests can cover parsing, running and caching without a screen.
 
 ## The notch window
 
-- **Notch Macs:** read the notch size from the screen (`safeAreaInsets`, `auxiliaryTopLeftArea` and `auxiliaryTopRightArea`).
-- **No notch (older Macs and external displays):** when `auxiliaryTopLeftArea` is nil, draw a black fake-notch pill at the top center that behaves the same way.
+- **Notch Macs:** read the notch size from `NSScreen`'s `safeAreaInsets`, `auxiliaryTopLeftArea` and `auxiliaryTopRightArea`.
+- **Older Macs and external displays:** when `auxiliaryTopLeftArea` is nil, the screen has no notch, so draw a black fake-notch pill at the top center that behaves the same way.
 - **Opening and closing:** hovering grows the notch open with a spring animation, and moving away closes it. Clicking pins it open.
 - **Switching plugins:** small icons or tabs along the top switch between plugins, and Pith remembers the last one used.
 - **Display:** the user picks which display it appears on in settings.
@@ -47,11 +47,11 @@ docs/
 ### Where they live
 
 - User plugins: `~/Library/Application Support/Pith/Plugins/<plugin-id>/`. Pith's menu has an "Open Plugins Folder" item.
-- Built-ins ship inside the app bundle, use the same format, and are trusted automatically.
+- Built-ins ship inside the app bundle and use the same format. Pith trusts them without asking.
 
 ### manifest.json
 
-Draft. Design it so the future store can be added without breaking existing plugins.
+This is a draft. Fields added later for the store must not break existing plugins.
 
 ```json
 {
@@ -96,7 +96,7 @@ When a button is clicked:
 - **Interval plugins:** Pith runs `command action <action-id>`.
 - **Stream plugins:** Pith writes `{"action": "<action-id>"}` as a line to the plugin's input.
 
-### Never wait, stay light
+### Speed and resource use
 
 - **Caching:** Pith keeps each plugin's last good output and draws it the moment the notch opens. A new result replaces it when it arrives.
 - **Battery:** interval plugins refresh less often while the notch is closed and the Mac is on battery.
@@ -121,7 +121,7 @@ All three are tiny compiled Swift programs, for the fastest startup and no depen
 
 ### Clipboard (stream)
 
-- **Watching:** macOS keeps only the current clipboard item, so history needs a long-running watcher. The plugin checks the clipboard's change counter and only reads the contents when it changes, which keeps it light and avoids macOS's clipboard privacy alerts. Plan for a permission step anyway.
+- **Watching:** macOS keeps only the current clipboard item, so history needs a long-running watcher. The plugin checks the clipboard's change counter and reads the contents only when the counter changes. Checking the counter costs almost no CPU and doesn't trigger macOS's clipboard privacy alert. Plan for a permission step anyway.
 - **History:** the last 50 items, text and images, stored only on this Mac. Clicking an item copies it back.
 - **Passwords:** items that password managers mark as concealed are hidden by default. A settings switch shows them.
 
@@ -129,12 +129,12 @@ All three are tiny compiled Swift programs, for the fastest startup and no depen
 
 For each tool, show progress bars for the 5-hour and weekly limits, plus reset times.
 
-- **Claude Code:** the usage endpoint that community tools use (read-only), with the local logs in `~/.claude/projects/*.jsonl` for token counts.
-- **Codex:** `codex app-server` `account/rateLimits/read`, which is close to official, with `~/.codex/sessions` as a fallback.
+- **Claude Code:** read limits from `api.anthropic.com/api/oauth/usage`, the undocumented read-only endpoint that the claude-usage and cship tools use. Read token counts from the local logs in `~/.claude/projects/*.jsonl`.
+- **Codex:** call the `account/rateLimits/read` method of `codex app-server`, which ships with the Codex CLI. Fall back to the logs in `~/.codex/sessions`.
 - **Antigravity (experimental):** the same approach as CodexBar.
   - Find the running Antigravity language-server process, read its local pass-code from its launch arguments, and ask it locally for quota.
   - It only works while the Antigravity app is open. When the app is closed, show "Open Antigravity to see usage".
-  - Never use Antigravity's login tokens: Google's terms allow suspending accounts for that.
+  - Never use Antigravity's login tokens. Posts on Google's AI developer forum say the terms allow account suspension for that.
   - Google may break this approach with any update.
 
 ## Settings (version 1)
@@ -158,7 +158,7 @@ Each step ends with `make test` passing and a manual look at the real app.
 
 ## Later (not version 1)
 
-- **Distribution:** an Apple Developer account, signing and notarization, then auto-updates (Sparkle) and a Homebrew cask. Unsigned apps show Gatekeeper warnings and are being removed from Homebrew.
+- **Distribution:** an Apple Developer account, signing and notarization, then Sparkle auto-updates and a Homebrew cask. macOS shows Gatekeeper warnings for unsigned apps, and Homebrew is removing unsigned apps from its main cask list.
 - **Plugin store:**
   - A separate public GitHub repo. Plugins are submitted there and reviewers check the code.
   - "Verified" means a reviewer approved one exact version, and Pith checks a fingerprint of the files. Any update drops the badge until it's reviewed again.

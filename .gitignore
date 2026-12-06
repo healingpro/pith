@@ -60,3 +60,13 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
+
+# Pith
+.DS_Store
+*.xcodeproj
+build/
+
+# Personal agent instructions
+AGENTS.local.md
+CLAUDE.local.md
+.agents/rules/local.md

@@ -1,0 +1,46 @@
+name: Bug report
+description: Something in Pith doesn't work as expected.
+labels: ["bug", "needs triage"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Hover over the notch
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: macOS 15.4
+    validations:
+      required: true
+  - type: dropdown
+    id: display
+    attributes:
+      label: Display
+      options:
+        - Built-in display with a notch
+        - Built-in display without a notch
+        - External display
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Pith version or commit
+  - type: textarea
+    id: plugins
+    attributes:
+      label: Plugins involved
+      description: Which plugins were open or running, if any.

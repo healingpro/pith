@@ -1,0 +1,20 @@
+name: Plugin idea
+description: Suggest a plugin, or a building block a plugin needs.
+labels: ["plugin idea", "needs triage"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should the plugin show or do?
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Where does its data come from?
+      description: An app, a command, a website, a file on your Mac.
+  - type: textarea
+    id: blocks
+    attributes:
+      label: Does it need anything Pith can't show yet?
+      description: Pith's building blocks are text, icons, images, lists, progress bars, buttons, and a media player.

@@ -1,0 +1,24 @@
+excluded:
+  - .build
+  - build
+  - .agents
+  - .claude
+  - Pith.xcodeproj
+
+allow_zero_lintable_files: true
+strict: true
+
+disabled_rules:
+  # swift format adds trailing commas to multi-line lists.
+  - trailing_comma
+
+opt_in_rules:
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - fatal_error_message
+  - empty_count
+  - first_where
+  - contains_over_first_not_nil
+  - unowned_variable_capture
+
+line_length: 120

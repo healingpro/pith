@@ -12,15 +12,10 @@ This is the build plan, settled before any code existed. When a piece gets built
 ## Platform
 
 - Swift and SwiftUI, for macOS 15 Sequoia and newer.
-- XcodeGen generates the Xcode project from `project.yml`. Git ignores the generated `Pith.xcodeproj`.
-- Tests use Swift Testing.
 
 ## Planned layout
 
 ```
-project.yml          XcodeGen project description
-Makefile             make project / run / test
-App/                 The Pith app: notch window, animation, rendering, settings
 PithKit/             UI-free core: manifest + output parsing, plugin runner, cache
 Plugins/
   media/             built-in, Swift
@@ -28,7 +23,6 @@ Plugins/
   ai-usage/          built-in, Swift
   demo/              shows every UI block, for eyeballing visuals
   hello-shell/       minimal zsh example for contributors
-Tests/               Swift Testing, mostly against PithKit
 docs/
 ```
 
@@ -36,9 +30,6 @@ docs/
 
 ## The notch window
 
-- **Notch Macs:** read the notch size from `NSScreen`'s `safeAreaInsets`, `auxiliaryTopLeftArea` and `auxiliaryTopRightArea`.
-- **Older Macs and external displays:** when `auxiliaryTopLeftArea` is nil, the screen has no notch, so draw a black fake-notch pill at the top center that behaves the same way.
-- **Opening and closing:** hovering grows the notch open with a spring animation, and moving away closes it. Clicking pins it open.
 - **Switching plugins:** small icons or tabs along the top switch between plugins, and Pith remembers the last one used.
 - **Display:** the user picks which display it appears on in settings.
 
@@ -148,12 +139,11 @@ For each tool, show progress bars for the 5-hour and weekly limits, plus reset t
 
 ## Build order
 
-1. **Notch window:** real and fake notch, hover and spring animation, placeholder content.
-2. **Plugin system:** runner, cache, blocks, and the `demo` and `hello-shell` plugins.
-3. Media.
-4. AI Usage.
-5. Clipboard.
-6. Allow prompt and settings window.
+1. **Plugin system:** runner, cache, blocks, and the `demo` and `hello-shell` plugins.
+2. Media.
+3. AI Usage.
+4. Clipboard.
+5. Allow prompt and settings window.
 
 Each step ends with `make test` passing and a manual look at the real app.
 

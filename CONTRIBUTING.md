@@ -11,7 +11,7 @@ brew install xcodegen swiftlint
 make setup     # run the checks before every push
 ```
 
-Once build step 1 lands, these build and open the app:
+These build and open the app:
 
 ```sh
 make project   # generate the Xcode project

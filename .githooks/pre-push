@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs the same checks as CI before code leaves this computer.
+# Turned on by `make setup`. Skip once with `git push --no-verify`.
+exec make check

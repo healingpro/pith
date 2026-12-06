@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// The notch outline, drawn from the top centre of a fixed canvas. Size and radii all follow one `progress`, from
-/// closed at 0 to open at 1, so one spring moves the whole shape.
 struct NotchShape: Shape {
     var closed: CGSize
     var progress: CGFloat
@@ -12,8 +10,6 @@ struct NotchShape: Shape {
     }
 
     func path(in canvas: CGRect) -> Path {
-        // A bouncier spring may carry progress past either end. The size may overshoot open but never shrinks below
-        // the resting notch, and the radii stop at their end values so they never go negative.
         let sizeProgress = max(progress, 0)
         let radiusProgress = min(max(progress, 0), 1)
         let open = NotchMotion.openSize

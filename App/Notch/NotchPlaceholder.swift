@@ -1,9 +1,7 @@
 import SwiftUI
 
-/// Fills the open panel until plugins exist.
 struct NotchPlaceholder: View {
     let pinned: Bool
-    /// The title row is as tall as the closed notch, so it sits level with the hardware notch on either side.
     let titleRowHeight: CGFloat
 
     var body: some View {

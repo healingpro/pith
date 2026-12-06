@@ -8,7 +8,6 @@ setup:
 	git config core.hooksPath .githooks
 	@echo "Pre-push checks are on."
 
-# Builds land in build/, which git ignores, so they never mix with Xcode's own DerivedData.
 XCODEBUILD := xcodebuild -project Pith.xcodeproj -scheme Pith -derivedDataPath build/DerivedData \
 	-destination "platform=macOS,arch=$(shell uname -m)"
 APP := build/DerivedData/Build/Products/Debug/Pith.app
@@ -22,11 +21,12 @@ run: project
 	@pkill -x Pith; for i in $$(seq 50); do pgrep -x Pith >/dev/null || break; sleep 0.1; done
 	open $(APP)
 
-# Prints compiler problems, failed checks and the summary. The full log stays in build/test.log.
+TEST_LOG_HIGHLIGHTS := '^/.+: (error|warning): |^xcodebuild: error|^✘|Test run with|Testing cancelled|\*\* TEST'
+
 test: project
 	@mkdir -p build
 	@$(XCODEBUILD) test > build/test.log 2>&1; status=$$?; \
-	grep -E '^/.+: (error|warning): |^xcodebuild: error|^✘|Test run with|Testing cancelled|\*\* TEST' build/test.log; \
+	grep -E $(TEST_LOG_HIGHLIGHTS) build/test.log; \
 	if [ $$status -ne 0 ]; then echo "Full log: build/test.log"; fi; \
 	exit $$status
 

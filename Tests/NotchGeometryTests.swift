@@ -5,7 +5,7 @@ import Testing
 
 struct NotchGeometryTests {
     @Test func notchScreenClosesToTheHardwareNotch() {
-        let geometry = NotchGeometry(screen: .builtInWithNotch)
+        let geometry = NotchGeometry(screen: .macBookWithNotch)
         #expect(geometry.hasNotch)
         #expect(geometry.closed == CGSize(width: 185, height: 32))
     }
@@ -35,8 +35,8 @@ struct NotchGeometryTests {
     }
 
     @Test func prefersTheScreenWithANotch() {
-        let screens: [ScreenInfo] = [.external(), .builtInWithNotch]
-        #expect(ScreenInfo.preferred(in: screens) == .builtInWithNotch)
+        let screens: [ScreenInfo] = [.external(), .macBookWithNotch]
+        #expect(ScreenInfo.preferred(in: screens) == .macBookWithNotch)
     }
 
     @Test func withoutANotchPrefersThePrimaryScreen() {

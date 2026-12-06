@@ -1,6 +1,5 @@
 import Observation
 
-/// Whether the notch is open. Hovering opens it for as long as the pointer stays, and a press pins or unpins it.
 struct NotchState: Equatable {
     enum Event {
         case pointerEntered
@@ -22,7 +21,6 @@ struct NotchState: Equatable {
     }
 }
 
-/// What the notch view draws from. AppKit feeds it presses and screen changes, SwiftUI feeds it hover.
 @MainActor @Observable
 final class NotchModel {
     var state: NotchState

@@ -1,6 +1,5 @@
 import AppKit
 
-/// What the notch needs to know about a screen, as a plain value so geometry is testable without a display.
 struct ScreenInfo: Equatable {
     var frame: CGRect
     var safeAreaTop: CGFloat
@@ -10,7 +9,6 @@ struct ScreenInfo: Equatable {
 
     var hasNotch: Bool { auxiliaryTopLeftArea != nil && auxiliaryTopRightArea != nil }
 
-    /// The first screen with a notch, otherwise the primary screen.
     static func preferred(in screens: [ScreenInfo]) -> ScreenInfo? {
         screens.first(where: \.hasNotch) ?? screens.first
     }
@@ -28,21 +26,17 @@ extension ScreenInfo {
     }
 }
 
-/// Where the notch sits on a screen and how big it is when closed.
 struct NotchGeometry: Equatable {
     static let pillWidth: CGFloat = 180
-    // An auto-hiding menu bar leaves no height to match, so the pill falls back to the usual menu bar height.
     static let hiddenMenuBarPillHeight: CGFloat = 24
 
-    /// The window never resizes. Only the outline inside it animates, so nothing is laid out per frame.
     static let canvas = CGSize(
-        width: NotchMotion.openSize.width + NotchMotion.canvasMargin.width,
-        height: NotchMotion.openSize.height + NotchMotion.canvasMargin.height
+        width: NotchMotion.openSize.width + NotchMotion.overshootRoom.width,
+        height: NotchMotion.openSize.height + NotchMotion.overshootRoom.height
     )
 
     let closed: CGSize
     let hasNotch: Bool
-    /// Top-centred on the screen, in global screen coordinates.
     let windowFrame: CGRect
 
     init(screen: ScreenInfo) {
@@ -62,3 +56,15 @@ struct NotchGeometry: Equatable {
         )
     }
 }
+
+#if DEBUG
+    extension ScreenInfo {
+        static let macBookWithNotch = ScreenInfo(
+            frame: CGRect(x: 0, y: 0, width: 1512, height: 982),
+            safeAreaTop: 32,
+            auxiliaryTopLeftArea: CGRect(x: 0, y: 950, width: 663.5, height: 32),
+            auxiliaryTopRightArea: CGRect(x: 848.5, y: 950, width: 663.5, height: 32),
+            menuBarHeight: 32
+        )
+    }
+#endif

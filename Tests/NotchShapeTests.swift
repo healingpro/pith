@@ -38,19 +38,20 @@ struct NotchShapeTests {
         let rect = topCentred(CGSize(width: width, height: height))
         #expect(overshoot.boundingRect.isClose(to: rect))
 
-        // Each corner must still be a quarter circle of its open radius. Probe half a point either side of the arc's
-        // midpoint: a radius that kept growing with the size would move the arc past the inner probe.
         let diagonal = sin(CGFloat.pi / 4)
         let ear = NotchMotion.openEarRadius
         let earMidpoint = CGPoint(x: rect.minX + ear * diagonal, y: rect.minY + ear * (1 - diagonal))
-        #expect(overshoot.contains(CGPoint(x: earMidpoint.x + 0.5, y: earMidpoint.y - 0.5)))
-        #expect(!overshoot.contains(CGPoint(x: earMidpoint.x - 0.5, y: earMidpoint.y + 0.5)))
+        #expect(cornerArc(of: overshoot, passesThrough: earMidpoint))
 
-        let bottom = NotchMotion.openBottomRadius
-        let bottomInset = bottom * (1 - diagonal)
+        let bottomInset = NotchMotion.openBottomRadius * (1 - diagonal)
         let bottomMidpoint = CGPoint(x: rect.minX + ear + bottomInset, y: rect.maxY - bottomInset)
-        #expect(overshoot.contains(CGPoint(x: bottomMidpoint.x + 0.5, y: bottomMidpoint.y - 0.5)))
-        #expect(!overshoot.contains(CGPoint(x: bottomMidpoint.x - 0.5, y: bottomMidpoint.y + 0.5)))
+        #expect(cornerArc(of: overshoot, passesThrough: bottomMidpoint))
+    }
+
+    func cornerArc(of path: Path, passesThrough midpoint: CGPoint) -> Bool {
+        let justInside = CGPoint(x: midpoint.x + 0.5, y: midpoint.y - 0.5)
+        let justOutside = CGPoint(x: midpoint.x - 0.5, y: midpoint.y + 0.5)
+        return path.contains(justInside) && !path.contains(justOutside)
     }
 }
 

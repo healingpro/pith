@@ -1,8 +1,6 @@
 import AppKit
 import SwiftUI
 
-/// A borderless panel that never takes focus, so using the notch never pulls the owner out of the app they're in.
-/// It is transparent and click-through wherever the notch draws nothing.
 final class NotchPanel: NSPanel {
     init(model: NotchModel) {
         super.init(
@@ -14,8 +12,7 @@ final class NotchPanel: NSPanel {
         isOpaque = false
         backgroundColor = .clear
         hasShadow = false
-        // Above the menu bar, which the notch and the closed pill sit inside.
-        level = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 3)
+        level = .aboveMenuBar
         collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
         isMovable = false
         hidesOnDeactivate = false
@@ -33,11 +30,13 @@ final class NotchPanel: NSPanel {
     override var canBecomeMain: Bool { false }
 }
 
-/// Handles presses in AppKit, so pinning happens on mouse down rather than waiting for SwiftUI to recognise a gesture.
+extension NSWindow.Level {
+    fileprivate static let aboveMenuBar = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 3)
+}
+
 final class NotchHostingView: NSHostingView<NotchView> {
     var onPress: () -> Void = {}
 
-    // The panel is never key, so every click on it is a first click and would otherwise be dropped.
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
     override func mouseDown(with event: NSEvent) {
@@ -53,7 +52,6 @@ final class NotchHostingView: NSHostingView<NotchView> {
         showQuitMenu(for: event)
     }
 
-    // Pith has no Dock icon and no menu bar, so this menu is the only way to quit it.
     static func makeQuitMenu() -> NSMenu {
         let menu = NSMenu()
         menu.addItem(

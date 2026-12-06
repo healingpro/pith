@@ -4,7 +4,6 @@ import Testing
 
 @testable import Pith
 
-/// Renders the notch view for a screen without a notch into an offscreen bitmap. Nothing is drawn on screen.
 @MainActor
 struct FakePillRenderTests {
     static let scale: CGFloat = 2
@@ -33,14 +32,14 @@ struct FakePillRenderTests {
         let bitmap = try render(NotchState(), saveAs: "fake-pill-closed")
         let pill = geometry.closed
 
-        #expect(bitmap.isOpaqueBlack(at: CGPoint(x: midX, y: pill.height / 2)))
-        #expect(bitmap.isOpaqueBlack(at: CGPoint(x: midX - pill.width / 2 + 2, y: 2)))
-        #expect(bitmap.isOpaqueBlack(at: CGPoint(x: midX + pill.width / 2 - 2, y: 2)))
+        #expect(bitmap.isOpaqueBlack(fromTopLeft: CGPoint(x: midX, y: pill.height / 2)))
+        #expect(bitmap.isOpaqueBlack(fromTopLeft: CGPoint(x: midX - pill.width / 2 + 2, y: 2)))
+        #expect(bitmap.isOpaqueBlack(fromTopLeft: CGPoint(x: midX + pill.width / 2 - 2, y: 2)))
 
-        #expect(bitmap.isClear(at: CGPoint(x: midX, y: pill.height + 2)))
-        #expect(bitmap.isClear(at: CGPoint(x: midX - pill.width / 2 - 2, y: 2)))
-        #expect(bitmap.isClear(at: CGPoint(x: midX + pill.width / 2 + 2, y: 2)))
-        #expect(bitmap.isClear(at: CGPoint(x: midX - 200, y: 100)))
+        #expect(bitmap.isClear(fromTopLeft: CGPoint(x: midX, y: pill.height + 2)))
+        #expect(bitmap.isClear(fromTopLeft: CGPoint(x: midX - pill.width / 2 - 2, y: 2)))
+        #expect(bitmap.isClear(fromTopLeft: CGPoint(x: midX + pill.width / 2 + 2, y: 2)))
+        #expect(bitmap.isClear(fromTopLeft: CGPoint(x: midX - 200, y: 100)))
     }
 
     @Test func openPanelIsBlackInsideAndClearOutside() throws {
@@ -50,18 +49,19 @@ struct FakePillRenderTests {
         let open = NotchMotion.openSize
         let inset = NotchMotion.openEarRadius + 4
 
-        // Spots inside the outline that the placeholder text leaves empty.
-        #expect(bitmap.isOpaqueBlack(at: CGPoint(x: midX, y: open.height - 4)))
-        #expect(bitmap.isOpaqueBlack(at: CGPoint(x: midX - open.width / 2 + inset, y: 100)))
-        #expect(bitmap.isOpaqueBlack(at: CGPoint(x: midX + open.width / 2 - inset, y: 100)))
+        let insideBottomEdge = CGPoint(x: midX, y: open.height - 4)
+        let insideLeftEdgeBelowTheText = CGPoint(x: midX - open.width / 2 + inset, y: 100)
+        let insideRightEdgeBelowTheText = CGPoint(x: midX + open.width / 2 - inset, y: 100)
+        #expect(bitmap.isOpaqueBlack(fromTopLeft: insideBottomEdge))
+        #expect(bitmap.isOpaqueBlack(fromTopLeft: insideLeftEdgeBelowTheText))
+        #expect(bitmap.isOpaqueBlack(fromTopLeft: insideRightEdgeBelowTheText))
 
-        #expect(bitmap.isClear(at: CGPoint(x: midX, y: open.height + 4)))
-        #expect(bitmap.isClear(at: CGPoint(x: midX - open.width / 2 - 4, y: 100)))
-        #expect(bitmap.isClear(at: CGPoint(x: midX + open.width / 2 + 4, y: 100)))
+        #expect(bitmap.isClear(fromTopLeft: CGPoint(x: midX, y: open.height + 4)))
+        #expect(bitmap.isClear(fromTopLeft: CGPoint(x: midX - open.width / 2 - 4, y: 100)))
+        #expect(bitmap.isClear(fromTopLeft: CGPoint(x: midX + open.width / 2 + 4, y: 100)))
     }
 }
 
-/// Premultiplied RGBA pixels, addressed in points from the top left.
 struct Bitmap {
     let width: Int
     let height: Int
@@ -89,20 +89,19 @@ struct Bitmap {
         self.pixels = pixels
     }
 
-    /// The pixel's red, green, blue and alpha bytes.
-    func rgba(at point: CGPoint) -> ArraySlice<UInt8> {
+    func rgba(fromTopLeft point: CGPoint) -> ArraySlice<UInt8> {
         let column = min(max(Int(point.x * scale), 0), width - 1)
         let row = min(max(Int(point.y * scale), 0), height - 1)
         let index = (row * width + column) * 4
         return pixels[index..<index + 4]
     }
 
-    func isOpaqueBlack(at point: CGPoint) -> Bool {
-        let pixel = rgba(at: point)
+    func isOpaqueBlack(fromTopLeft point: CGPoint) -> Bool {
+        let pixel = rgba(fromTopLeft: point)
         return pixel.last == 255 && pixel.dropLast().allSatisfy { $0 < 4 }
     }
 
-    func isClear(at point: CGPoint) -> Bool {
-        rgba(at: point).last == 0
+    func isClear(fromTopLeft point: CGPoint) -> Bool {
+        rgba(fromTopLeft: point).last == 0
     }
 }

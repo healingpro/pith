@@ -9,6 +9,11 @@ You need macOS 15 or newer, Xcode, and Homebrew.
 ```sh
 brew install xcodegen swiftlint
 make setup     # run the checks before every push
+```
+
+Once build step 1 lands, these build and open the app:
+
+```sh
 make project   # generate the Xcode project
 make run       # build and open Pith
 ```

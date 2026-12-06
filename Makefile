@@ -8,16 +8,27 @@ setup:
 	git config core.hooksPath .githooks
 	@echo "Pre-push checks are on."
 
+# Builds land in build/, which git ignores, so they never mix with Xcode's own DerivedData.
+XCODEBUILD := xcodebuild -project Pith.xcodeproj -scheme Pith -derivedDataPath build/DerivedData \
+	-destination "platform=macOS,arch=$(shell uname -m)"
+APP := build/DerivedData/Build/Products/Debug/Pith.app
+
 project:
-	@test -f project.yml || { echo "No project.yml yet. It arrives in build step 1."; exit 1; }
-	xcodegen generate
+	xcodegen generate --quiet
 
 run: project
-	@echo "make run arrives in build step 1."; exit 1
+	$(XCODEBUILD) -configuration Debug -quiet build
+	@# open would bring a running Pith forward instead of starting the new build, so quit it first.
+	@pkill -x Pith; for i in $$(seq 50); do pgrep -x Pith >/dev/null || break; sleep 0.1; done
+	open $(APP)
 
-test:
-	@if [ -f project.yml ]; then echo "make test arrives in build step 1."; exit 1; \
-	else echo "No app code yet, so there are no tests to run."; fi
+# Prints compiler problems, failed checks and the summary. The full log stays in build/test.log.
+test: project
+	@mkdir -p build
+	@$(XCODEBUILD) test > build/test.log 2>&1; status=$$?; \
+	grep -E '^/.+: (error|warning): |^xcodebuild: error|^✘|Test run with|Testing cancelled|\*\* TEST' build/test.log; \
+	if [ $$status -ne 0 ]; then echo "Full log: build/test.log"; fi; \
+	exit $$status
 
 lint:
 	swiftlint lint --quiet

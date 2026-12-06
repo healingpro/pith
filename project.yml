@@ -1,0 +1,50 @@
+name: Pith
+
+options:
+  bundleIdPrefix: dev.pith
+  deploymentTarget:
+    macOS: "15.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    # Ad-hoc signing, so anyone can build without an Apple Developer account.
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+    GENERATE_INFOPLIST_FILE: YES
+
+targets:
+  Pith:
+    type: application
+    platform: macOS
+    sources: [App]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.pith.Pith
+        INFOPLIST_KEY_LSUIElement: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Pith
+
+  PithTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests]
+    dependencies:
+      - target: Pith
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.pith.PithTests
+
+schemes:
+  Pith:
+    build:
+      targets:
+        Pith: all
+        PithTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets: [PithTests]

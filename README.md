@@ -10,6 +10,8 @@ Pith ships with three built-in plugins: Media, Clipboard and AI Usage. They use 
 
 ## Building from source
 
+There's no app to build yet. These steps work once build step 1 lands.
+
 You need macOS 15 or newer, Xcode, and [XcodeGen](https://github.com/yonaskolb/XcodeGen). Install XcodeGen with `brew install xcodegen`.
 
 ```sh

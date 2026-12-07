@@ -24,15 +24,8 @@ struct NotchView: View {
     }
 
     private func springPanel(open: Bool) -> some View {
-        placeholder
-            .opacity(open ? 1 : 0)
-            .scaleEffect(open ? 1 : NotchMotion.hiddenContentScale, anchor: .top)
-            .blur(radius: open ? 0 : NotchMotion.hiddenContentBlur)
-            .animation(open ? NotchMotion.contentIn : NotchMotion.contentOut, value: open)
-            .frame(width: NotchGeometry.canvas.width, height: NotchGeometry.canvas.height, alignment: .top)
-            .background(Color.black)
-            .clipShape(NotchShape(closed: closed, progress: open ? 1 : 0))
-            .animation(NotchMotion.shape, value: open)
+        SpringPanel(closed: closed, progress: open ? 1 : 0, content: placeholder)
+            .animation(NotchMotion.spring, value: open)
     }
 
     private func reducedMotionPanel(open: Bool) -> some View {
@@ -58,6 +51,28 @@ struct NotchView: View {
             .onHover { inside in
                 model.state.apply(inside ? .pointerEntered : .pointerExited)
             }
+    }
+}
+
+private struct SpringPanel<Content: View>: View, Animatable {
+    let closed: CGSize
+    var progress: CGFloat
+    let content: Content
+
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    var body: some View {
+        let reveal = NotchMotion.contentReveal(at: progress)
+        content
+            .opacity(reveal)
+            .scaleEffect(1 - (1 - NotchMotion.hiddenContentScale) * (1 - reveal), anchor: .top)
+            .blur(radius: NotchMotion.hiddenContentBlur * (1 - reveal))
+            .frame(width: NotchGeometry.canvas.width, height: NotchGeometry.canvas.height, alignment: .top)
+            .background(Color.black)
+            .clipShape(NotchShape(closed: closed, progress: progress))
     }
 }
 

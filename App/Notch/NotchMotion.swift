@@ -2,12 +2,18 @@ import SwiftUI
 
 enum NotchMotion {
     // Not SwiftUI's `.spring`: measured on a 120 Hz display, it advances in uneven steps. This one tracks the curve.
-    static let shape = Animation.interpolatingSpring(Spring(response: 0.4, dampingRatio: 1.0))
+    static let spring = Animation.interpolatingSpring(Spring(response: 0.4, dampingRatio: 1.0))
 
-    static let contentIn = Animation.interpolatingSpring(Spring(duration: 0.32, bounce: 0))
-    static let contentOut = Animation.interpolatingSpring(Spring(duration: 0.16, bounce: 0))
+    static let contentRevealWindow: ClosedRange<CGFloat> = 0.6...0.95
     static let hiddenContentScale: CGFloat = 0.96
     static let hiddenContentBlur: CGFloat = 6
+
+    static func contentReveal(at progress: CGFloat) -> CGFloat {
+        let window = contentRevealWindow
+        let fraction = (progress - window.lowerBound) / (window.upperBound - window.lowerBound)
+        let clamped = min(max(fraction, 0), 1)
+        return clamped * clamped * (3 - 2 * clamped)
+    }
 
     static let reducedMotionFade = Animation.cssEase(duration: 0.2)
 

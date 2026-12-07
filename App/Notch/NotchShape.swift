@@ -1,0 +1,53 @@
+import SwiftUI
+
+struct NotchShape: Shape {
+    var closed: CGSize
+    var progress: CGFloat
+
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func path(in canvas: CGRect) -> Path {
+        let sizeProgress = max(progress, 0)
+        let radiusProgress = min(max(progress, 0), 1)
+        let open = NotchMotion.openSize
+        let width = lerp(closed.width, open.width, sizeProgress)
+        let height = lerp(closed.height, open.height, sizeProgress)
+        let rect = CGRect(x: canvas.midX - width / 2, y: canvas.minY, width: width, height: height)
+        let bottomRadius = lerp(NotchMotion.closedBottomRadius, NotchMotion.openBottomRadius, radiusProgress)
+        let earRadius = lerp(NotchMotion.closedEarRadius, NotchMotion.openEarRadius, radiusProgress)
+        let bottom = min(bottomRadius, rect.height / 2)
+        let ear = min(earRadius, rect.height - bottom)
+
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.addArc(
+            tangent1End: CGPoint(x: rect.minX + ear, y: rect.minY),
+            tangent2End: CGPoint(x: rect.minX + ear, y: rect.minY + ear),
+            radius: ear
+        )
+        path.addArc(
+            tangent1End: CGPoint(x: rect.minX + ear, y: rect.maxY),
+            tangent2End: CGPoint(x: rect.minX + ear + bottom, y: rect.maxY),
+            radius: bottom
+        )
+        path.addArc(
+            tangent1End: CGPoint(x: rect.maxX - ear, y: rect.maxY),
+            tangent2End: CGPoint(x: rect.maxX - ear, y: rect.maxY - bottom),
+            radius: bottom
+        )
+        path.addArc(
+            tangent1End: CGPoint(x: rect.maxX - ear, y: rect.minY),
+            tangent2End: CGPoint(x: rect.maxX, y: rect.minY),
+            radius: ear
+        )
+        path.closeSubpath()
+        return path
+    }
+
+    private func lerp(_ start: CGFloat, _ end: CGFloat, _ fraction: CGFloat) -> CGFloat {
+        start + (end - start) * fraction
+    }
+}

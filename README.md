@@ -6,11 +6,11 @@ Pith draws the notch window, its spring animations and its dark styling. Plugins
 
 Pith ships with three built-in plugins: Media, Clipboard and AI Usage. They use the same plugin system as everyone else's, so contributors can copy them as templates.
 
-> Pith is early, and nothing works yet. See [docs/architecture.md](docs/architecture.md) for the plan.
+> Pith is early. Only the notch window works so far. See [docs/architecture.md](docs/architecture.md) for the plan.
 
 ## Building from source
 
-There's no app to build yet. These steps work once build step 1 lands.
+So far the app is the notch window with placeholder content.
 
 You need macOS 15 or newer, Xcode, and [XcodeGen](https://github.com/yonaskolb/XcodeGen). Install XcodeGen with `brew install xcodegen`.
 

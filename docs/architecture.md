@@ -18,15 +18,17 @@ This is the build plan, settled before any code existed. When a piece gets built
 ```
 PithKit/             UI-free core: manifest + output parsing, plugin runner, cache
 Plugins/
-  media/             built-in, Swift
-  clipboard/         built-in, Swift
-  ai-usage/          built-in, Swift
-  demo/              shows every UI block, for eyeballing visuals
-  hello-shell/       minimal zsh example for contributors
+  media/             built-in, standalone Swift package
+  clipboard/         built-in, standalone Swift package
+  ai-usage/          built-in, standalone Swift package
+  demo/              shows every UI block, for eyeballing visuals, Debug and tests only
+  hello-shell/       minimal zsh example for contributors, Debug and tests only
 docs/
 ```
 
 `PithKit` has no UI, so tests can cover parsing, running and caching without a screen.
+
+`media`, `clipboard` and `ai-usage` stay in `Plugins/` as standalone Swift packages outside `project.yml`. Each has a `Package.swift` file and a `manifest.json` file, so it cannot import `App` or `PithKit`. Contributors can copy any of them as a template for a standalone marketplace repo. Release builds of `Pith.app` exclude `demo` and `hello-shell`.
 
 ## The notch window
 
@@ -37,12 +39,14 @@ docs/
 
 ### Where they live
 
-- User plugins: `~/Library/Application Support/Pith/Plugins/<plugin-id>/`. Pith's menu has an "Open Plugins Folder" item.
-- Built-ins ship inside the app bundle and use the same format. Pith trusts them without asking.
+- User plugins live in `~/Library/Application Support/Pith/Plugins/<plugin-id>/`. Users install them through the marketplace or drop folders in by hand. Pith's menu has an "Open Plugins Folder" item.
+- Built-ins ship inside the Release app bundle and use the same format. Pith trusts them without asking. Debug and test builds also bundle `demo` and `hello-shell`.
+- When a plugin with the same `id` exists in both the app bundle and `Application Support`, a marketplace override wins only when its version is newer than the bundled version. Once a Pith update ships an equal or newer built-in, Pith loads the bundled copy again. A folder dropped in by hand always overrides the bundled copy for local development.
+- Turning off a built-in in Settings stops its process and hides it from the notch. Pith never modifies its own signed app bundle. Users can delete plugins in `Application Support`, and deleting an override restores the bundled built-in.
 
 ### manifest.json
 
-This is a draft. Fields added later for the store must not break existing plugins.
+This is a draft. Fields added later for the marketplace must not break existing plugins.
 
 ```json
 {
@@ -62,6 +66,8 @@ This is a draft. Fields added later for the store must not break existing plugin
   - **Interval:** Pith runs `command` every `interval` seconds, reads the JSON it prints, and the program exits.
   - **Stream:** Pith starts `command` once and keeps it running. Each line it prints is a complete JSON update. Media and Clipboard use this mode.
 - `permissions` declares what the plugin touches: `network`, `files`, `clipboard`. Pith shows the list but can't enforce it, and the Allow prompt says so.
+- Optional `settings` lists per-plugin preferences that Pith renders under that plugin in Settings, so `App/` never hardcodes plugin UI. Version 1 supports only boolean toggles, such as `{"key": "showPasswords", "type": "bool", "label": "Show passwords", "default": false}`. Add other input types only when a real plugin needs them. Pith stores setting values per plugin ID outside the plugin folder, so toggling a setting never alters plugin files or triggers the Allow prompt. Pith passes values through `PITH_SETTING_<KEY>` environment variables and restarts stream plugins when a value changes.
+- The local runtime runs any executable that prints JSON, including Swift, shell, Python and Go programs.
 
 ### Output
 
@@ -97,12 +103,12 @@ When a button is clicked:
 
 ### Trust
 
-- The first time a community plugin runs, Pith asks "Allow this plugin?", lists its declared permissions, and remembers the answer.
-- If the plugin's files change, Pith asks again.
+- Installing a plugin from the marketplace shows its declared permissions and "Verified ✓" badge. Confirming the install counts as allowing that exact version, with no second prompt.
+- A plugin dropped in by hand, or any installed plugin whose files change later, triggers the "Allow this plugin?" prompt. The prompt lists declared permissions and shows "Verified ✓" or "Not reviewed ⚠️". Pith remembers the answer.
 
 ## Built-in plugins
 
-All three are tiny compiled Swift programs, for the fastest startup and no dependencies. `hello-shell` is the simple script example for contributors.
+All three are compiled standalone Swift packages outside `project.yml`, for fast startup and no external dependencies. `hello-shell` is the simple script example for contributors.
 
 ### Media (stream)
 
@@ -114,7 +120,7 @@ All three are tiny compiled Swift programs, for the fastest startup and no depen
 
 - **Watching:** macOS keeps only the current clipboard item, so history needs a long-running watcher. The plugin checks the clipboard's change counter and reads the contents only when the counter changes. Checking the counter costs almost no CPU and doesn't trigger macOS's clipboard privacy alert. Plan for a permission step anyway.
 - **History:** the last 50 items, text and images, stored only on this Mac. Clicking an item copies it back.
-- **Passwords:** items that password managers mark as concealed are hidden by default. A settings switch shows them.
+- **Passwords:** items that password managers mark as concealed are hidden by default. The plugin declares a boolean setting in `manifest.json` to show them.
 
 ### AI Usage (interval)
 
@@ -133,24 +139,25 @@ For each tool, show progress bars for the 5-hour and weekly limits, plus reset t
 
 - Launch at login
 - Turn plugins on and off, and reorder them
+- Per-plugin settings from each plugin's `manifest.json`
 - Which display the notch appears on
-- Show passwords in clipboard history
 - Open Plugins Folder
 
 ## Build order
 
-1. **Plugin system:** runner, cache, blocks, and the `demo` and `hello-shell` plugins.
+1. **Plugin system:** runner, cache, blocks, plugin settings, bundled and `Application Support` override rules, and the `demo` and `hello-shell` plugins.
 2. Media.
 3. AI Usage.
 4. Clipboard.
 5. Allow prompt and settings window.
 
-Each step ends with `make test` passing and a manual look at the real app.
+Each step ends with `make test` passing and a manual look at the real app. The Marketplace tab and `pith-registry` follow once steps 1 through 5 work and `apiVersion` 1 is stable.
 
 ## Later (not version 1)
 
-- **Distribution:** an Apple Developer account, signing and notarization, then Sparkle auto-updates and a Homebrew cask. macOS shows Gatekeeper warnings for unsigned apps, and Homebrew is removing unsigned apps from its main cask list.
-- **Plugin store:**
-  - A separate public GitHub repo. Plugins are submitted there and reviewers check the code.
-  - "Verified" means a reviewer approved one exact version, and Pith checks a fingerprint of the files. Any update drops the badge until it's reviewed again.
-  - Pith still shows the Allow prompt for every community plugin, labeled "Verified ✓" or "Not reviewed ⚠️".
+- **Distribution:** an Apple Developer account, signing and notarization, Sparkle updates, and a Homebrew cask. Pith's top-right menu bar menu and Settings both offer "Check for Updates..." to update `Pith.app` and its built-ins. macOS shows Gatekeeper warnings for unsigned apps, and Homebrew is removing unsigned apps from its main cask list.
+- **Plugin marketplace:**
+  - Pith Settings has a Marketplace tab to install and update community plugins, extra official plugins and built-in hotfixes.
+  - The marketplace reads from a separate `pith-registry` GitHub repo. Each entry stores plugin metadata, a pinned git commit and a SHA-256 hash for a plugin hosted in its own GitHub repo.
+  - The marketplace accepts only Swift packages and dependency-free `/bin/zsh` scripts. Merging a reviewed pull request runs `pith-registry` CI to compile Swift plugins into universal macOS binaries, package the verified archive, and publish an updated static `index.json`.
+  - "Verified ✓" means a reviewer approved that exact commit and `pith-registry` CI built and hashed the archive. Pith checks the SHA-256 hash on download. Any later file change drops verification and triggers the Allow prompt again.

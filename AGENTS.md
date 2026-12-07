@@ -22,6 +22,6 @@ An open-source, extensible macOS notch platform. Hovering over the notch opens a
   - Disabled plugins are stopped completely.
   - Treat any increase in resource use as a bug.
 - **Open on the next frame.** The notch starts opening on the next frame after the pointer arrives, and animations hold the display's full refresh rate.
-- **Built-in plugins use only the public plugin system.** They live in `Plugins/` and never import app code. If a built-in needs something the plugin system can't do, change the plugin system, then document it in `docs/architecture.md`.
+- **Built-in plugins use only the public plugin system.** Each lives in `Plugins/` as a standalone Swift package outside `project.yml` and never imports `App` or `PithKit`. `App/` never hardcodes logic or settings for a specific plugin. If a built-in needs something the plugin system can't do, change the plugin system, then document it in `docs/architecture.md`.
 - **Add a UI building block only when a real plugin needs it.**
 - **Keep the docs shrinking.** When a piece gets built, turn its rules in `docs/architecture.md` into tests or folder structure where possible, then delete that prose.
